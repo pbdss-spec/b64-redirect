@@ -1,25 +1,27 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <title>Base64 Redirect</title>
+  <meta charset="UTF-8">
+  <title>Redirect</title>
   <script>
-    function decodeB64(s) {
-      s = s.replace(/-/g, '+').replace(/_/g, '/');
-      while (s.length % 4) s += '=';
-      return decodeURIComponent(escape(atob(s)));
+    function decodeBase64Url() {
+      const params = new URLSearchParams(window.location.search);
+      const encodedUrl = params.get("url");
+      if (encodedUrl) {
+        try {
+          const decodedUrl = atob(encodedUrl);
+          window.location.href = decodedUrl;
+        } catch (e) {
+          document.body.innerHTML = "잘못된 URL입니다.";
+        }
+      } else {
+        document.body.innerHTML = "url 파라미터 없음.";
+      }
     }
-    const p = new URLSearchParams(location.search);
-    const b64 = p.get('url');
-    (function () {
-      if (!b64) return document.body.textContent='?url=<base64> 파라미터가 필요합니다';
-      let dest;
-      try { dest = decodeB64(b64); }
-      catch { return document.body.textContent='잘못된 Base64'; }
-      if (!/^https?:\/\//i.test(dest)) return document.body.textContent='허용되지 않은 URL 스킴';
-      location.replace(dest); // 즉시 이동
-    })();
+    window.onload = decodeBase64Url;
   </script>
 </head>
-<body></body>
+<body>
+  리다이렉트 중...
+</body>
 </html>
